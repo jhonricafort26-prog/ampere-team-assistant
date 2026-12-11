@@ -1,0 +1,131 @@
+{
+  "category": "Bots",
+  "source": "Ampere bots list (Dec 11, 2026)",
+  "addedByName": "Jhon Marc Ricafort",
+  "updated": "2026-12-11",
+  "closingNote": "Each bot is its own assistant; ask Jhon before looping one in.",
+  "bots": [
+    {
+      "name": "Service Direct Auditor",
+      "summary": "Every time a new Service Direct lead comes in (from the Service Direct lead emails in the Ampere inbox), it posts an alert to Slack."
+    },
+    {
+      "name": "Goodzer Call Alerts",
+      "summary": "Every time a new Goodzer call lead comes in, it posts one short alert to Slack."
+    },
+    {
+      "name": "HomeYou Lead Analyst",
+      "summary": "Analyzes HomeYou leads and calls (lead quality, booked jobs, spend, missed calls), tells Jhon what's working, and lists leads that may qualify for a refund under HomeYou's refund policy. Files nothing without Jhon's approval."
+    },
+    {
+      "name": "Angi Lead Analyst",
+      "summary": "Analyzes Angi leads and calls (from Angi Office) and tells Jhon what's working."
+    },
+    {
+      "name": "Yelp Lead Analyst",
+      "summary": "Analyzes Yelp leads, calls and ad spend (Yelp for Business) and tells Jhon what's working."
+    },
+    {
+      "name": "Thumbtack Lead Analyst",
+      "summary": "Analyzes Thumbtack leads (Thumbtack Pro account) and tells Jhon what's working."
+    },
+    {
+      "name": "Networx Lead Analyst",
+      "summary": "Analyzes recent Networx leads (Networx pro dashboard): what's working and which leads might qualify for a refund."
+    },
+    {
+      "name": "ReferPro Analyst",
+      "summary": "Analyzes ReferPro referrals from the ReferPro dashboard."
+    },
+    {
+      "name": "Ina - Inquirly Lead",
+      "summary": "Like Resie, but for Inquirly: watches Inquirly leads/calls through Jhon's email and posts updates to Slack."
+    },
+    {
+      "name": "Clent - Client Connector",
+      "summary": "Like Resie, but for The Client Connector (theclientconnector.com): posts its calls/leads to Slack."
+    },
+    {
+      "name": "Resie - Result Calls Bot",
+      "summary": "Posts every call Ampere receives to Slack, using the ResultCalls call log (portal.resultcalls.com)."
+    },
+    {
+      "name": "Refunds Tracker",
+      "summary": "Tracks every lead refund, credit and dispute: pulls refund status from the lead-source bots' logs into one master tracker."
+    },
+    {
+      "name": "Lead Source Mailer",
+      "summary": "Writes and sends bulk emails to lead sources (Goodzer, Service Direct, Angi, Thumbtack, Yelp, HomeYou, ReferPro, Inquirly). Keeps a vendor contact list built from past Outlook threads."
+    },
+    {
+      "name": "Lead Sources",
+      "summary": "Job not documented yet."
+    },
+    {
+      "name": "Leads & Calls",
+      "summary": "Job not documented yet."
+    },
+    {
+      "name": "Dispy",
+      "summary": "Jhon's assistant for the Ampere Dispatch Board and its Chrome extension (Ampere Dispatch Panel): answers questions about them and fixes bugs."
+    },
+    {
+      "name": "Hatch",
+      "summary": "Jhon's signed-in operator for Hatch, the lead texting and CRM platform Ampere uses."
+    },
+    {
+      "name": "Casey - Cancellation Auditor",
+      "summary": "Daily audit of cancelled jobs at Ampere from ServiceTitan, reported to Slack."
+    },
+    {
+      "name": "Ops & Scheduling",
+      "summary": "Job not documented yet."
+    },
+    {
+      "name": "Calen - Calendar Manager",
+      "summary": "Manages Jhon's Outlook calendar: creates meetings and sends invites (for example to Shane)."
+    },
+    {
+      "name": "Automation Updates",
+      "summary": "Posts a daily summary of what Jhon did that day to the #automation-updates Slack channel at 5 PM Pacific, pulled from his email, Slack and Teams activity."
+    },
+    {
+      "name": "Mari - Marketing Manager",
+      "summary": "Marketing help for Ampere, such as on-brand graphic design and infographics using the Ampere logo."
+    },
+    {
+      "name": "Marketing & Team",
+      "summary": "Job not documented yet."
+    },
+    {
+      "name": "Wins Shoutouts / Ampbot",
+      "summary": "A shared bot (Ampbot). Job not documented yet."
+    },
+    {
+      "name": "Ampere Knowledge Base",
+      "summary": "Builds and keeps this knowledge base (services, pricing, policies, how-tos, lead sources, refund rules, vendor contacts, scheduling and dispatch, ServiceTitan, Hatch) and answers questions only from it. Doesn't analyze leads, file refunds, edit Hatch agents, dispatch jobs, or send emails/Slack messages."
+    }
+  ],
+  "omitted": [
+    {
+      "name": "Gina",
+      "reason": "Listed under Jhon's general assistants as the Gmail manager for Jhon's inbox. Not included: the file does not present Gina as a bot Ampere staff use."
+    },
+    {
+      "name": "Christine",
+      "reason": "Listed under Jhon's general assistants as a personal assistant, with the job not documented. Not included: not presented as a bot for Ampere staff."
+    },
+    {
+      "name": "ApplyPilot",
+      "reason": "Listed under Jhon's other bots (not Ampere)."
+    },
+    {
+      "name": "dr eggbot",
+      "reason": "Listed under Jhon's other bots (not Ampere)."
+    },
+    {
+      "name": "Motion Graphics Editor",
+      "reason": "Listed under Jhon's other bots (not Ampere)."
+    }
+  ]
+}
