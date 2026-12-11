@@ -194,3 +194,4 @@ npm run seed:supabase -- --bots
 | No Upload new price book button | The account is not an owner. Run the SQL in step 5. |
 | No Unanswered questions section | The account is an employee. Managers and the owner see it. |
 | Price book says no services yet | Run `npm run seed:supabase`. |
+| Seeding says `permission denied` | Rerun [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). New projects do not grant `service_role` on their own. |
