@@ -314,6 +314,13 @@ grant execute on function public.is_manager() to authenticated;
 grant execute on function public.is_owner() to authenticated;
 grant execute on function public.commit_pricebook(jsonb) to authenticated, service_role;
 
+-- New Supabase projects do not grant service_role on public. Safe to run again.
+grant usage on schema public to service_role, authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+grant usage on all sequences in schema public to authenticated;
+
 do $$
 declare
   t text;
