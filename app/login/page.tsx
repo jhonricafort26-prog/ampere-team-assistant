@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { allowLocalDemo, isSupabaseConfigured } from "@/lib/config";
+import { allowLocalDemo, allowedEmailDomains, isSupabaseConfigured } from "@/lib/config";
 import { getSession } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
@@ -22,5 +22,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </div>
     );
   }
-  return <LoginForm mode={isSupabaseConfigured() ? "supabase" : "local"} error={params.error} />;
+  return (
+    <LoginForm
+      mode={isSupabaseConfigured() ? "supabase" : "local"}
+      error={params.error}
+      domains={allowedEmailDomains()}
+    />
+  );
 }

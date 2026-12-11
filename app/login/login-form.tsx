@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { signInDomainError } from "@/lib/config";
 import { ERRORS } from "@/lib/errors";
 import { createSupabaseBrowser } from "@/lib/supabase/browser";
 import type { Role } from "@/lib/types";
@@ -8,20 +9,27 @@ import { AmpereBanner } from "@/components/Brand";
 import { AUTH_MESSAGES, friendlyAuthError, newPasswordError } from "@/lib/auth-messages";
 import { emailDomainError } from "./actions";
 
-const ERROR_TEXT: Record<string, string> = {
-  session: ERRORS.sessionExpired,
-  domain: "Use your company email address to sign in.",
-  auth: "That sign-in link didn't work. Request a new one.",
-};
-
-export function LoginForm({ mode, error }: { mode: "local" | "supabase"; error?: string }) {
+export function LoginForm({
+  mode,
+  error,
+  domains = [],
+}: {
+  mode: "local" | "supabase";
+  error?: string;
+  domains?: string[];
+}) {
+  const errorText: Record<string, string> = {
+    session: ERRORS.sessionExpired,
+    domain: signInDomainError(domains),
+    auth: "That sign-in link didn't work. Request a new one.",
+  };
   return (
     <div className="login-screen">
       <AmpereBanner />
       <div className="card login-card">
         <h1>Sign in</h1>
         <p className="muted">Ampere Electric · Las Vegas. This app is for staff only.</p>
-        {error && ERROR_TEXT[error] && <p className="form-error">{ERROR_TEXT[error]}</p>}
+        {error && errorText[error] && <p className="form-error">{errorText[error]}</p>}
         {mode === "local" ? <LocalForm /> : <SupabaseForm />}
       </div>
     </div>
