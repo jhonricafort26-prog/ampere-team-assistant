@@ -57,10 +57,10 @@ Optional:
 
 ```bash
 XAI_MODEL=grok-4.7
-ALLOWED_EMAIL_DOMAIN=amperelasvegas.com
+ALLOWED_EMAIL_DOMAIN=amperelasvegas.com,ampereelectricnv.com
 ```
 
-`XAI_MODEL` defaults to `grok-4.7`. `ALLOWED_EMAIL_DOMAIN`, when set, rejects every other email domain at sign-in.
+`XAI_MODEL` defaults to `grok-4.7`. `ALLOWED_EMAIL_DOMAIN`, when set, allows only those email domains at sign-in. Separate more than one with commas, as in `amperelasvegas.com,ampereelectricnv.com`. Leave it empty to allow every domain.
 
 Get an xAI key from [console.x.ai](https://console.x.ai). The ask route reads `XAI_API_KEY` on the server. Nothing in the browser can see it. Restart `npm run dev` after you add the key. Without the key, the Knowledge base and Price book still work, and Ask says the assistant is unavailable.
 
@@ -138,7 +138,7 @@ Sign out and sign in again if the header still shows the old role. The header sh
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `XAI_API_KEY`
    - `XAI_MODEL` if you do not want the default `grok-4.7`
-   - `ALLOWED_EMAIL_DOMAIN` if you want to limit sign-in to one domain
+   - `ALLOWED_EMAIL_DOMAIN` if you want to limit sign-in. Comma-separated, for example `amperelasvegas.com,ampereelectricnv.com`
 4. Deploy.
 5. Copy the Vercel URL into Supabase **Site URL**, and add `https://YOUR-APP.vercel.app/auth/callback` to **Redirect URLs**.
 6. Sign in once, then run the owner SQL in step 5.
