@@ -4,7 +4,9 @@ import { useState } from "react";
 import { ERRORS } from "@/lib/errors";
 import { createSupabaseBrowser } from "@/lib/supabase/browser";
 import type { Role } from "@/lib/types";
-import { Bolt } from "@/components/Icons";
+import { AmpereBanner } from "@/components/Brand";
+import { AUTH_MESSAGES, friendlyAuthError, newPasswordError } from "@/lib/auth-messages";
+import { emailDomainError } from "./actions";
 
 const ERROR_TEXT: Record<string, string> = {
   session: ERRORS.sessionExpired,
@@ -15,19 +17,7 @@ const ERROR_TEXT: Record<string, string> = {
 export function LoginForm({ mode, error }: { mode: "local" | "supabase"; error?: string }) {
   return (
     <div className="login-screen">
-      <header className="band">
-        <div className="wrap band-top">
-          <div className="brand">
-            <span className="logo">
-              <Bolt />
-            </span>
-            <span>
-              <span className="brand-title">Team Assistant</span>
-              <span className="brand-sub">Internal · Company knowledge base</span>
-            </span>
-          </div>
-        </div>
-      </header>
+      <AmpereBanner />
       <div className="card login-card">
         <h1>Sign in</h1>
         <p className="muted">Ampere Electric · Las Vegas. This app is for staff only.</p>
@@ -88,17 +78,58 @@ function LocalForm() {
   );
 }
 
+type View = "password" | "link" | "signup" | "forgot";
+
 function SupabaseForm() {
+  const [view, setView] = useState<View>("password");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  function switchView(next: View) {
+    setView(next);
+    setError(null);
+    setNotice(null);
+    setPassword("");
+    setBusy(false);
+  }
+
+  async function signIn(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    const domain = await emailDomainError(email.trim());
+    if (domain) {
+      setBusy(false);
+      setError(domain);
+      return;
+    }
+    const supabase = createSupabaseBrowser();
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (authError) {
+      setBusy(false);
+      setError(friendlyAuthError(authError));
+      return;
+    }
+    window.location.href = "/";
+  }
 
   async function sendLink(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const domain = await emailDomainError(email.trim());
+    if (domain) {
+      setBusy(false);
+      setError(domain);
+      return;
+    }
     const supabase = createSupabaseBrowser();
     const { error: authError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
@@ -109,10 +140,75 @@ function SupabaseForm() {
     });
     setBusy(false);
     if (authError) {
-      setError(authError.message);
+      setError(friendlyAuthError(authError));
       return;
     }
-    setSent(true);
+    setNotice(AUTH_MESSAGES.linkSent);
+  }
+
+  async function createAccount(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    const tooShort = newPasswordError(password);
+    if (tooShort) {
+      setBusy(false);
+      setError(tooShort);
+      return;
+    }
+    const domain = await emailDomainError(email.trim());
+    if (domain) {
+      setBusy(false);
+      setError(domain);
+      return;
+    }
+    const supabase = createSupabaseBrowser();
+    const { data, error: authError } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: { full_name: name.trim() },
+      },
+    });
+    if (authError) {
+      setBusy(false);
+      setError(friendlyAuthError(authError));
+      return;
+    }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setBusy(false);
+      setError(AUTH_MESSAGES.alreadyRegistered);
+      return;
+    }
+    if (!data.session) {
+      setBusy(false);
+      setNotice(AUTH_MESSAGES.confirmSent);
+      return;
+    }
+    window.location.href = "/";
+  }
+
+  async function forgot(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    const domain = await emailDomainError(email.trim());
+    if (domain) {
+      setBusy(false);
+      setError(domain);
+      return;
+    }
+    const supabase = createSupabaseBrowser();
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/reset`,
+    });
+    setBusy(false);
+    if (authError) {
+      setError(friendlyAuthError(authError));
+      return;
+    }
+    setNotice(AUTH_MESSAGES.resetSent);
   }
 
   async function google() {
@@ -122,51 +218,145 @@ function SupabaseForm() {
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    if (authError) setError(authError.message);
+    if (authError) setError(friendlyAuthError(authError));
   }
 
-  if (sent) {
+  if (notice) {
     return (
       <div className="stack">
-        <p>Check your email for a sign-in link.</p>
-        <button type="button" className="btn btn-secondary" onClick={() => setSent(false)}>
-          Use a different email
+        <p>{notice}</p>
+        <button type="button" className="btn btn-secondary" onClick={() => switchView("password")}>
+          Back to sign in
         </button>
       </div>
     );
   }
 
+  if (view === "link") {
+    return (
+      <form className="stack" onSubmit={sendLink}>
+        <p className="muted">We will email you a one-time sign-in link.</p>
+        <div className="field">
+          <label htmlFor="link-name">Your name</label>
+          <input id="link-name" value={name} required maxLength={80} autoComplete="name" onChange={(event) => setName(event.target.value)} />
+        </div>
+        <EmailField id="link-email" email={email} onChange={setEmail} />
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn btn-secondary" disabled={busy}>
+          {busy ? "Sending…" : "Email me a sign-in link"}
+        </button>
+        <button type="button" className="linkish" onClick={() => switchView("password")}>
+          Back to password sign-in
+        </button>
+      </form>
+    );
+  }
+
+  if (view === "signup") {
+    return (
+      <form className="stack" onSubmit={createAccount}>
+        <p className="muted">Create an account with your work email. New accounts start as employees.</p>
+        <div className="field">
+          <label htmlFor="signup-name">Your name</label>
+          <input id="signup-name" value={name} required maxLength={80} autoComplete="name" onChange={(event) => setName(event.target.value)} />
+        </div>
+        <EmailField id="signup-email" email={email} onChange={setEmail} />
+        <PasswordField id="signup-password" password={password} onChange={setPassword} autoComplete="new-password" minLength={8} />
+        <p className="note">At least 8 characters.</p>
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? "Creating…" : "Create account"}
+        </button>
+        <button type="button" className="linkish" onClick={() => switchView("password")}>
+          Back to sign in
+        </button>
+      </form>
+    );
+  }
+
+  if (view === "forgot") {
+    return (
+      <form className="stack" onSubmit={forgot}>
+        <p className="muted">We will email you a link to set a new password.</p>
+        <EmailField id="forgot-email" email={email} onChange={setEmail} />
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? "Sending…" : "Email me a reset link"}
+        </button>
+        <button type="button" className="linkish" onClick={() => switchView("password")}>
+          Back to sign in
+        </button>
+      </form>
+    );
+  }
+
   return (
-    <form className="stack" onSubmit={sendLink}>
-      <div className="field">
-        <label htmlFor="staff-name">Your name</label>
-        <input
-          id="staff-name"
-          value={name}
-          required
-          maxLength={80}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="staff-email">Email</label>
-        <input
-          id="staff-email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </div>
+    <form className="stack" onSubmit={signIn}>
+      <EmailField id="staff-email" email={email} onChange={setEmail} />
+      <PasswordField id="staff-password" password={password} onChange={setPassword} autoComplete="current-password" />
       {error && <p className="form-error">{error}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>
-        {busy ? "Sending…" : "Email me a sign-in link"}
+        {busy ? "Signing in…" : "Sign in"}
+      </button>
+      <button type="button" className="linkish" onClick={() => switchView("forgot")}>
+        Forgot password?
+      </button>
+      <button type="button" className="btn btn-secondary" onClick={() => switchView("link")}>
+        Email me a sign-in link
+      </button>
+      <button type="button" className="btn btn-secondary" onClick={() => switchView("signup")}>
+        Create account
       </button>
       <button type="button" className="btn btn-secondary" onClick={() => void google()}>
         Continue with Google
       </button>
       <p className="muted">With Google, the name on the Google account is saved on articles you add.</p>
     </form>
+  );
+}
+
+function EmailField({ id, email, onChange }: { id: string; email: string; onChange: (value: string) => void }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>Email</label>
+      <input
+        id={id}
+        type="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        required
+        value={email}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  password,
+  onChange,
+  autoComplete,
+  minLength,
+}: {
+  id: string;
+  password: string;
+  onChange: (value: string) => void;
+  autoComplete: "current-password" | "new-password";
+  minLength?: number;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>Password</label>
+      <input
+        id={id}
+        type="password"
+        autoComplete={autoComplete}
+        required
+        minLength={minLength}
+        value={password}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
   );
 }

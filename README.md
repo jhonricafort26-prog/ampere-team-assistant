@@ -33,13 +33,15 @@ The first visit loads the cleaned knowledge base (63 articles, including 25 bots
 2. Open **SQL Editor → New query**.
 3. Paste the entire file [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and run it. You can run that file again later; it replaces its policies and triggers.
 4. Open **Authentication → Sign In / Providers** (the label is **Providers** on older projects).
-   - Turn **Email** on. Leave magic link / email OTP on if it is a separate switch. People who are signing in for the first time need to be allowed to create an account, otherwise nobody can get in. New accounts are employees until you change the role in step 6.
+   - Turn **Email** on. Password sign-in is allowed by default; leave it on. Leave magic link / email OTP on if it is a separate switch. **Confirm email** can stay on: a new account gets one confirmation message, then the person signs in with a password. Turn it off only if you want new accounts to sign in immediately. People who already joined with a magic link can add a password from **Set password** in the header. People who are signing in for the first time need to be allowed to create an account, otherwise nobody can get in. New accounts are employees until you change the role in step 6.
    - Google is optional. The steps are in the next section.
 5. Open **Authentication → URL Configuration**.
    - **Site URL:** `http://localhost:3000` while you are testing. Change it to the Vercel URL after deploy.
-   - **Redirect URLs**, add both:
+   - **Redirect URLs**, add all of these:
      - `http://localhost:3000/auth/callback`
+     - `http://localhost:3000/auth/reset`
      - `https://YOUR-APP.vercel.app/auth/callback`
+     - `https://YOUR-APP.vercel.app/auth/reset`
 6. Open **Project Settings → API**. Copy the **Project URL** and the **anon public** key. Also copy the **service_role** key for the seed command only. The service role bypasses the database rules. Do not put it in the browser, and the running website does not need it.
 
 ## 2. Environment variables
@@ -90,7 +92,7 @@ Then:
 npm run dev
 ```
 
-Sign in with your name and email. Open the message and use the link. The name you type is stored on articles you add. Google sign-in uses the name on the Google account.
+Sign in with your email and password. **Email me a sign-in link** still works, and so does Google. The name you type when you create an account, or when you use a magic link, is stored on articles you add. Google sign-in uses the name on the Google account. If you already signed in with a magic link, open the app and choose **Set password** in the header (next to Sign out). That page is `/account`.
 
 ## 4. Google sign-in
 
@@ -140,7 +142,7 @@ Sign out and sign in again if the header still shows the old role. The header sh
    - `XAI_MODEL` if you do not want the default `grok-4.7`
    - `ALLOWED_EMAIL_DOMAIN` if you want to limit sign-in to one domain
 4. Deploy.
-5. Copy the Vercel URL into Supabase **Site URL**, and add `https://YOUR-APP.vercel.app/auth/callback` to **Redirect URLs**.
+5. Copy the Vercel URL into Supabase **Site URL**, and add `https://YOUR-APP.vercel.app/auth/callback` and `https://YOUR-APP.vercel.app/auth/reset` to **Redirect URLs**.
 6. Sign in once, then run the owner SQL in step 5.
 
 Leave `SUPABASE_SERVICE_ROLE_KEY` off Vercel. Seed from your computer.
