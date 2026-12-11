@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createSupabaseBrowser } from "@/lib/supabase/browser";
 import { roleLabel } from "@/lib/roles";
 import type { Article, Gap, Pricebook, SessionUser } from "@/lib/types";
+import { AmpereMark } from "./Brand";
 import { AskPanel } from "./AskPanel";
 import { Bolt, Book, Tag } from "./Icons";
 import { KnowledgePanel } from "./KnowledgePanel";
@@ -15,7 +16,7 @@ type DataState =
   | { status: "loading" | "slow" | "error" }
   | { status: "ready"; articles: Article[]; gaps: Gap[] | null; pricebook: Pricebook };
 
-export function App({ user }: { user: SessionUser }) {
+export function App({ user, canSetPassword = false }: { user: SessionUser; canSetPassword?: boolean }) {
   const [tab, selectTab] = useTab();
   const { state, reload } = useData();
   const ready = state.status === "ready" ? state : null;
@@ -30,9 +31,7 @@ export function App({ user }: { user: SessionUser }) {
       <header className="band">
         <div className="wrap band-top">
           <div className="brand">
-            <span className="logo">
-              <Bolt />
-            </span>
+            <AmpereMark />
             <span>
               <h1 className="brand-title">Team Assistant</h1>
               <span className="brand-sub">Internal · Company knowledge base</span>
@@ -41,6 +40,11 @@ export function App({ user }: { user: SessionUser }) {
           <div className="who">
             <span className="who-name">{user.name}</span>
             <span className="who-role">{roleLabel(user.role)}</span>
+            {canSetPassword && (
+              <a className="btn-ghost" href="/account">
+                Set password
+              </a>
+            )}
             <button type="button" className="btn-ghost" onClick={() => void signOut()}>
               Sign out
             </button>
